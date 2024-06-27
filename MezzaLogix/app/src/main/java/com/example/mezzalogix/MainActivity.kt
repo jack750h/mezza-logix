@@ -4,18 +4,46 @@ import HomeFragment
 import InventoryFragment
 import ShippingFragment
 import android.os.Bundle
-import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import androidx.room.Room
+import com.example.mezzalogix.dao.PalletLocationDAO
+import com.example.mezzalogix.database.PalletLocationDatabase
 import com.example.mezzalogix.databinding.ActivityMainBinding
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+lateinit var palletLocationDao: PalletLocationDAO
 
 class MainActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityMainBinding
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val binding = ActivityMainBinding.inflate(layoutInflater)
+        binding = ActivityMainBinding.inflate(layoutInflater)
         val view = binding.root
         setContentView(view)
 
+        lifecycleScope.launch {
+            initDatabase()
+            setupNavigation()
+        }
+    }
+
+    private suspend fun initDatabase() {
+        withContext(Dispatchers.IO) {
+            val palletLocationDB = Room.databaseBuilder(
+                applicationContext,
+                PalletLocationDatabase::class.java, "palletlocation"
+            ).fallbackToDestructiveMigration().build()
+            palletLocationDao = palletLocationDB.palletLocationDao()
+        }
+    }
+
+    private fun setupNavigation() {
         val inventoryFragment = InventoryFragment()
         val homeFragment = HomeFragment()
         val shippingFragment = ShippingFragment()

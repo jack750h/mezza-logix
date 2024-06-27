@@ -21,6 +21,14 @@ class InventoryFragment : Fragment() {
             replaceFragment(AddInventoryFragment())
         }
 
+        binding.btnMoveInventory.setOnClickListener {
+            replaceFragment(MoveInventoryFragment())
+        }
+
+        binding.btnRemoveInventory.setOnClickListener {
+            replaceFragment(RemoveInventoryFragment())
+        }
+
         return view
     }
 
