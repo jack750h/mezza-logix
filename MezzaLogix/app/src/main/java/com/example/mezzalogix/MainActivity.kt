@@ -44,8 +44,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupNavigation() {
-        val inventoryFragment = InventoryFragment()
         val homeFragment = HomeFragment()
+        val inventoryFragment = InventoryFragment()
+        val productionFragment = ProductionFragment()
         val shippingFragment = ShippingFragment()
 
         setCurrentFragment(homeFragment)
@@ -55,6 +56,7 @@ class MainActivity : AppCompatActivity() {
             when (it.itemId) {
                 R.id.home -> setCurrentFragment(homeFragment)
                 R.id.inventory -> setCurrentFragment(inventoryFragment)
+                R.id.production -> setCurrentFragment(productionFragment)
                 R.id.shipping -> setCurrentFragment(shippingFragment)
             }
             true

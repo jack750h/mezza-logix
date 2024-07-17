@@ -1,5 +1,21 @@
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import androidx.fragment.app.Fragment
-import com.example.mezzalogix.R
+import com.example.mezzalogix.databinding.FragmentShippingBinding
 
-class ShippingFragment:Fragment(R.layout.fragment_shipping) {
+class ShippingFragment : Fragment() {
+    private var _binding: FragmentShippingBinding? = null
+    private val binding get() = _binding!!
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding = FragmentShippingBinding.inflate(inflater, container, false)
+        val view = binding.root
+
+        return view
+    }
 }
