@@ -1,5 +1,6 @@
 package com.example.mezzalogix.api
 
+import com.example.mezzalogix.entity.BatchTracking
 import com.example.mezzalogix.entity.PalletEntity
 import com.example.mezzalogix.entity.PalletLocationEntity
 import com.example.mezzalogix.entity.RecipeEntity
@@ -22,4 +23,7 @@ interface ApiService {
 
     @POST("insertPalletLocation")
     suspend fun insertPalletLocation(@Body palletLocation: PalletLocationEntity): Response<Unit>
+
+    @POST("insertBatchTracking")
+    suspend fun insertBatchTracking(@Body batchTracking: BatchTracking): Response<Unit>
 }

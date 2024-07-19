@@ -53,10 +53,16 @@ class MoveInventoryFragment : Fragment() {
                 CoroutineScope(Dispatchers.Main).launch {
                     val currentDateTime = LocalDateTime.now()
                     val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+                    val formattedDateTime = currentDateTime.format(formatter)
 
-                    palletLocationDao.updatePalletLocation(palletNumber, locationID, currentDateTime.format(formatter))
-
-                    binding.root.showSuccess(requireContext(), "Pallet #$palletNumber successfully moved to Location #$locationID")
+                    val palletExists = palletLocationDao.palletExists(palletNumber)
+                    if (palletExists > 0) {
+                        palletLocationDao.updatePalletLocationForMove(palletNumber, locationID, formattedDateTime)
+                        binding.root.showSuccess(requireContext(), "Pallet #$palletNumber successfully moved to Location #$locationID")
+                    } else {
+                        palletLocationDao.insertPalletLocation(palletNumber, locationID, formattedDateTime)
+                        binding.root.showSuccess(requireContext(), "Pallet #$palletNumber added and moved to Location #$locationID")
+                    }
 
                     binding.txtPalletNumber.text.clear()
                     binding.txtLocationID.text.clear()

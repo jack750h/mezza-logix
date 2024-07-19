@@ -7,16 +7,23 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.Toast
 import com.example.mezzalogix.databinding.FragmentSelectRecipeBinding
 import androidx.lifecycle.lifecycleScope
+import com.example.mezzalogix.entity.BatchTracking
+import com.example.mezzalogix.entity.RecipeEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class SelectRecipeFragment : Fragment() {
     private var _binding: FragmentSelectRecipeBinding? = null
     private val binding get() = _binding!!
     private lateinit var batchNumber: String
+    private lateinit var recipes: List<RecipeEntity>
 
     companion object {
         private const val ARG_BATCH_NUMBER = "batch_number"
@@ -47,7 +54,7 @@ class SelectRecipeFragment : Fragment() {
         binding.txtBatchNumber.text = "Batch: $batchNumber"
 
         viewLifecycleOwner.lifecycleScope.launch {
-            val recipes = withContext(Dispatchers.IO) {
+            recipes = withContext(Dispatchers.IO) {
                 recipeDao.getRecipes()
             }
 
@@ -64,9 +71,8 @@ class SelectRecipeFragment : Fragment() {
 
                 binding.spnRecipes.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                     override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                        // Handle the selected recipeID as needed
                         val selectedRecipe = recipes[position]
-                        val selectedRecipeID = selectedRecipe.recipeID
+                        val selectedProductID = selectedRecipe.productID
                         binding.txtBaseQuantity.text = "Which typically makes: ${selectedRecipe.baseQuantity}"
                     }
 
@@ -78,12 +84,70 @@ class SelectRecipeFragment : Fragment() {
         }
 
         binding.btnSubmit.setOnClickListener {
-            //get the batch number (already have it)
-            //get the selected recipeID, otherwise error that they need to select a recipe
-            //get the quantity to produce from txtProductionQuantity, validate it's a valid number, error if empty or 0 or negative
+            val selectedPosition = binding.spnRecipes.selectedItemPosition
+            if (selectedPosition == AdapterView.INVALID_POSITION) {
+                showError("Please select a recipe")
+                return@setOnClickListener
+            }
+
+            val selectedRecipe = recipes[selectedPosition]
+            val selectedProductID = selectedRecipe.productID
+            val selectedRecipeID = selectedRecipe.recipeID
+
+            val quantityText = binding.txtProductionQuantity.text.toString()
+            val quantity = quantityText.toIntOrNull()
+            if (quantity == null || quantity <= 0) {
+                showError("Please enter a valid production quantity (greater than 0)")
+                return@setOnClickListener
+            }
+
+            viewLifecycleOwner.lifecycleScope.launch {
+                withContext(Dispatchers.IO) {
+                    val currentDateTime = getCurrentDateTime()
+                    val batchTracking = BatchTracking(
+                        batchNumber = batchNumber,
+                        productID = selectedProductID,
+                        finishedScanning = false,
+                        finishedPackaging = false,
+                        startDateTime = currentDateTime,
+                        endDateTime = "",
+                        sent = false
+                    )
+
+                    val result = batchTrackingDao.insertBatch(batchTracking)
+                    if (result == -1L) {
+                        withContext(Dispatchers.Main) {
+                            showError("Failed to create batch. Batch number may already exist.")
+                        }
+                    } else {
+                        withContext(Dispatchers.Main) {
+                            val consumptionFragment = ConsumptionFragment.newInstance(batchNumber, quantity, selectedRecipeID)
+                            parentFragmentManager.beginTransaction()
+                                .replace(R.id.flFragment, consumptionFragment)
+                                .addToBackStack(null)
+                                .commit()
+                        }
+                    }
+                }
+            }
         }
 
         return view
+    }
+
+    // Helper functions (unchanged)
+    private fun getCurrentDateTime(): String {
+        val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+        return sdf.format(Date())
+    }
+
+    private fun showError(message: String) {
+        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun showSuccess(message: String) {
+        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+        // You might want to navigate to the next screen here
     }
 
     override fun onDestroyView() {

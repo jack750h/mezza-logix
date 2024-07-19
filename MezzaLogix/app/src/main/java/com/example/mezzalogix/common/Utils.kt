@@ -15,6 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import kotlin.math.round
 
 object Utils {
     suspend fun syncData(context: Context, appDatabase: AppDatabase) {
@@ -115,6 +116,35 @@ object Utils {
                     }
                 }
 
+                // Batch Tracking
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(context, "Uploading batch tracking...", Toast.LENGTH_SHORT).show()
+                }
+                val batchTracking = appDatabase.batchTrackingDao().getAllForExport()
+                batchTracking.forEach { batch ->
+                    try {
+                        Log.d("SyncData", "Uploading batch tracking: $batch")
+                        val response = apiService.insertBatchTracking(batch)
+                        if (response.isSuccessful) {
+                            Log.d("SyncData", "Successfully uploaded batch tracking")
+                            withContext(Dispatchers.IO) {
+                                appDatabase.batchTrackingDao().updateSentStatus(batch.batchNumber)
+                            }
+                        } else {
+                            val errorBody = response.errorBody()?.string()
+                            Log.e("SyncData", "Error uploading batch tracking: ${response.code()}, Error body: $errorBody")
+                            withContext(Dispatchers.Main) {
+                                Toast.makeText(context, "Error uploading batch tracking: ${response.code()}", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    } catch (e: Exception) {
+                        Log.e("SyncData", "Exception while uploading batch tracking", e)
+                        withContext(Dispatchers.Main) {
+                            Toast.makeText(context, "Error uploading batch tracking: ${e.message}", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+
                 withContext(Dispatchers.Main) {
                     Toast.makeText(context, "Sync completed", Toast.LENGTH_SHORT).show()
                 }
@@ -124,6 +154,12 @@ object Utils {
                 }
             }
         }
+    }
+
+    fun Double.round(decimals: Int): Double {
+        var multiplier = 1.0
+        repeat(decimals) { multiplier *= 10 }
+        return round(this * multiplier) / multiplier
     }
 
     fun View.showError(context: Context, message: String) {

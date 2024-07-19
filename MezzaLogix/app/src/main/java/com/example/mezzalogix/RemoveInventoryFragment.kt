@@ -8,6 +8,7 @@ import com.example.mezzalogix.R
 import com.example.mezzalogix.common.Utils.showError
 import com.example.mezzalogix.common.Utils.showSuccess
 import com.example.mezzalogix.databinding.FragmentRemoveInventoryBinding
+import com.example.mezzalogix.entity.PalletLocationEntity
 import com.example.mezzalogix.palletLocationDao
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -55,17 +56,23 @@ class RemoveInventoryFragment : Fragment() {
                 CoroutineScope(Dispatchers.Main).launch {
                     val currentDateTime = LocalDateTime.now()
                     val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+                    val formattedDateTime = currentDateTime.format(formatter)
 
-                    palletLocationDao.removePalletLocation(palletNumber, deleteReason, currentDateTime.format(formatter))
-
-                    binding.root.showSuccess(requireContext(), "Pallet #$palletNumber successfully removed from inventory.")
+                    val palletExists = palletLocationDao.palletExists(palletNumber)
+                    if (palletExists > 0) {
+                        palletLocationDao.updatePalletLocationForRemoval(palletNumber, deleteReason, formattedDateTime)
+                        binding.root.showSuccess(requireContext(), "Pallet #$palletNumber successfully removed from inventory.")
+                    } else {
+                        palletLocationDao.insertDeletedPalletLocation(palletNumber, 0, formattedDateTime, deleteReason)
+                        binding.root.showSuccess(requireContext(), "Pallet #$palletNumber added and marked as removed.")
+                    }
 
                     binding.txtPalletNumber.text.clear()
                     binding.spnDeleteReason.setSelection(0)
                     binding.txtPalletNumber.requestFocus()
                 }
-            } catch (e: NumberFormatException) {
-                binding.root.showError(requireContext(), "Error!")
+            } catch (e: Exception) {
+                binding.root.showError(requireContext(), "Error: ${e.message}")
                 return@setOnClickListener
             }
         }

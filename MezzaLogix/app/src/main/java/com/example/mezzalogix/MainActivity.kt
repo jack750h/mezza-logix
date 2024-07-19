@@ -8,6 +8,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.room.Room
+import com.example.mezzalogix.dao.BatchTrackingDAO
 import com.example.mezzalogix.dao.PalletDAO
 import com.example.mezzalogix.dao.PalletLocationDAO
 import com.example.mezzalogix.dao.RecipeDAO
@@ -22,6 +23,7 @@ lateinit var palletLocationDao: PalletLocationDAO
 lateinit var palletDao: PalletDAO
 lateinit var recipeDao: RecipeDAO
 lateinit var recipeIngredientDao: RecipeIngredientDAO
+lateinit var batchTrackingDao: BatchTrackingDAO
 
 class MainActivity : AppCompatActivity() {
 
@@ -51,6 +53,7 @@ class MainActivity : AppCompatActivity() {
             palletDao = appDatabase.palletDao()
             recipeDao = appDatabase.recipeDao()
             recipeIngredientDao = appDatabase.recipeIngredientDao()
+            batchTrackingDao = appDatabase.batchTrackingDao()
         }
     }
 

@@ -4,10 +4,12 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import com.example.mezzalogix.dao.BatchTrackingDAO
 import com.example.mezzalogix.dao.PalletDAO
 import com.example.mezzalogix.dao.PalletLocationDAO
 import com.example.mezzalogix.dao.RecipeDAO
 import com.example.mezzalogix.dao.RecipeIngredientDAO
+import com.example.mezzalogix.entity.BatchTracking
 import com.example.mezzalogix.entity.PalletEntity
 import com.example.mezzalogix.entity.PalletLocationEntity
 import com.example.mezzalogix.entity.RecipeEntity
@@ -18,9 +20,10 @@ import com.example.mezzalogix.entity.RecipeIngredientEntity
         PalletEntity::class,
         PalletLocationEntity::class,
         RecipeEntity::class,
-        RecipeIngredientEntity::class
+        RecipeIngredientEntity::class,
+        BatchTracking::class
     ],
-    version = 2,
+    version = 7,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -28,6 +31,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun palletLocationDao(): PalletLocationDAO
     abstract fun recipeDao(): RecipeDAO
     abstract fun recipeIngredientDao(): RecipeIngredientDAO
+    abstract fun batchTrackingDao(): BatchTrackingDAO
 
     companion object {
         @Volatile

@@ -21,6 +21,9 @@ interface RecipeDAO {
     @Query("SELECT EXISTS(SELECT 1 FROM Recipe WHERE RecipeID = :recipeId)")
     fun recipeExists(recipeId: Int): Boolean
 
+    @Query("SELECT BaseQuantity FROM Recipe WHERE RecipeID = :recipeId")
+    fun getRecipeBaseQuantity(recipeId: Int): Int
+
     @Query("SELECT * FROM Recipe WHERE RecipeID = :recipeId")
     fun getRecipeById(recipeId: Int): RecipeEntity?
 }
