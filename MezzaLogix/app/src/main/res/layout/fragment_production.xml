@@ -7,18 +7,15 @@
     android:layout_height="match_parent"
     tools:context=".MainActivity">
 
-    <TextView
-        android:id="@+id/secondFragment"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Production"
-        android:textColor="@color/colorPrimary"
-        android:textSize="40sp"
-        android:textStyle="italic|bold"
+    <Button
+        android:id="@+id/btnStartBatch"
+        android:layout_width="250dp"
+        android:layout_height="75dp"
+        android:textSize="20dp"
+        android:text="Start New Batch"
+        app:icon="@drawable/ic_add"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
-
 </androidx.constraintlayout.widget.ConstraintLayout>

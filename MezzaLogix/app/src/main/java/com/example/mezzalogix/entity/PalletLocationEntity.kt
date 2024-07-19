@@ -13,5 +13,5 @@ data class PalletLocationEntity (
     @SerializedName("ScanDateTime") @ColumnInfo("ScanDateTime") var scanDateTime: String,
     @SerializedName("DeleteFlag") @ColumnInfo("DeleteFlag") var deleteFlag: Boolean,
     @SerializedName("DeleteReason") @ColumnInfo("DeleteReason") var deleteReason: String,
-    @SerializedName("Sent") @ColumnInfo("Sent") var sent: Boolean
+    @SerializedName("Sent") @ColumnInfo("Sent") @Transient var sent: Boolean
 )

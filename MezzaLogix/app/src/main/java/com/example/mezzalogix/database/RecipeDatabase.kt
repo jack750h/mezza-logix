@@ -5,7 +5,7 @@ import androidx.room.RoomDatabase
 import com.example.mezzalogix.dao.RecipeDAO
 import com.example.mezzalogix.entity.RecipeEntity
 
-@Database(entities = [RecipeEntity::class], version = 1)
+@Database(entities = [RecipeEntity::class], version = 2)
 abstract class RecipeDatabase : RoomDatabase() {
     abstract fun recipeDao(): RecipeDAO
 }

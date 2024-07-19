@@ -8,14 +8,20 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.room.Room
+import com.example.mezzalogix.dao.PalletDAO
 import com.example.mezzalogix.dao.PalletLocationDAO
-import com.example.mezzalogix.database.PalletLocationDatabase
+import com.example.mezzalogix.dao.RecipeDAO
+import com.example.mezzalogix.dao.RecipeIngredientDAO
+import com.example.mezzalogix.database.AppDatabase
 import com.example.mezzalogix.databinding.ActivityMainBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 lateinit var palletLocationDao: PalletLocationDAO
+lateinit var palletDao: PalletDAO
+lateinit var recipeDao: RecipeDAO
+lateinit var recipeIngredientDao: RecipeIngredientDAO
 
 class MainActivity : AppCompatActivity() {
 
@@ -35,11 +41,16 @@ class MainActivity : AppCompatActivity() {
 
     private suspend fun initDatabase() {
         withContext(Dispatchers.IO) {
-            val palletLocationDB = Room.databaseBuilder(
+            val appDatabase = Room.databaseBuilder(
                 applicationContext,
-                PalletLocationDatabase::class.java, "palletlocation"
+                AppDatabase::class.java,
+                "app_database"
             ).fallbackToDestructiveMigration().build()
-            palletLocationDao = palletLocationDB.palletLocationDao()
+
+            palletLocationDao = appDatabase.palletLocationDao()
+            palletDao = appDatabase.palletDao()
+            recipeDao = appDatabase.recipeDao()
+            recipeIngredientDao = appDatabase.recipeIngredientDao()
         }
     }
 
