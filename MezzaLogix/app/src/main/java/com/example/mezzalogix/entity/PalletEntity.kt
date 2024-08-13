@@ -17,6 +17,7 @@ data class PalletEntity (
     @SerializedName("GrossWeight") @ColumnInfo("GrossWeight") var grossWeight: Double,
     @SerializedName("TareWeight") @ColumnInfo("TareWeight") var tareWeight: Double,
     @SerializedName("NetWeight") @ColumnInfo("NetWeight") var netWeight: Double,
+    @SerializedName("Unit") @ColumnInfo("Unit") var unit: String,
     @SerializedName("PalletStatus") @ColumnInfo("PalletStatus") var palletStatus: Int,
     @SerializedName("RecordDateTime") @ColumnInfo("RecordDateTime") var recordDateTime: String,
     @SerializedName("InsertDateTime") @ColumnInfo("InsertDateTime") var insertDateTime: String,

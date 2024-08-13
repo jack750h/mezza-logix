@@ -25,6 +25,12 @@ interface BatchTrackingDAO {
     @Query("SELECT * FROM BatchTracking WHERE Sent = 0")
     fun getAllForExport(): List<BatchTracking>
 
+    @Query("SELECT * FROM BatchTracking WHERE FinishedScanning = 0")
+    fun getUnfinished(): List<BatchTracking>
+
+    @Query("UPDATE BatchTracking SET FinishedScanning = 1 WHERE BatchNumber = :batchNumber")
+    suspend fun updateScanningStatus(batchNumber: String)
+
     @Query("UPDATE BatchTracking SET Sent = 1 WHERE BatchNumber = :batchNumber")
     suspend fun updateSentStatus(batchNumber: String)
 }

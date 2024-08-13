@@ -9,6 +9,8 @@ import com.google.gson.annotations.SerializedName
 data class BatchTracking(
     @SerializedName("BatchNumber") @ColumnInfo("BatchNumber") @PrimaryKey(autoGenerate = false) var batchNumber: String,
     @SerializedName("ProductID") @ColumnInfo("ProductID") var productID: Int,
+    @SerializedName("ProductionQty") @ColumnInfo("ProductionQty") @Transient var productionQty: Int,
+    @SerializedName("RecipeID") @ColumnInfo("RecipeID") @Transient var recipeID: Int,
     @SerializedName("FinishedScanning") @ColumnInfo("FinishedScanning") var finishedScanning: Boolean,
     @SerializedName("FinishedPackaging") @ColumnInfo("FinishedPackaging") var finishedPackaging: Boolean,
     @SerializedName("StartDateTime") @ColumnInfo("StartDateTime") var startDateTime: String,

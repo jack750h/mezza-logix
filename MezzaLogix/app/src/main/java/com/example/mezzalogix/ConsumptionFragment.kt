@@ -1,17 +1,27 @@
 package com.example.mezzalogix
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
+import android.widget.EditText
+import android.widget.Spinner
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import com.example.mezzalogix.common.Utils.round
 import com.example.mezzalogix.databinding.FragmentConsumptionBinding
+import com.example.mezzalogix.entity.ConsumptionEntity
 import com.example.mezzalogix.entity.RecipeIngredientEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlin.math.roundToInt
 
 class ConsumptionFragment : Fragment() {
@@ -49,6 +59,14 @@ class ConsumptionFragment : Fragment() {
 
                 val scalingFactor = productionQuantity.toDouble() / baseQuantity.toDouble()
 
+                //generate pick list
+                //somehow find pallet numbers of matching product id for each line to generate a "pick list"
+                //First In First Out rules must apply
+                //tell them -PalletNumber and -PalletLocation for what pallet to pick from and where it is
+
+                //then save the items as ConsumptionEntities
+                //save the scaled ingredients as a ConsumptionEntity into the database for this batchNumber, then get them and display them
+                //this is to save all the consumption required for one batch
                 val scaledIngredients = recipeIngredients.map { ingredient ->
                     val scaledQuantity = (ingredient.quantity * scalingFactor).round(2)
                     ingredient.copy(quantity = scaledQuantity)
@@ -60,7 +78,91 @@ class ConsumptionFragment : Fragment() {
             }
         }
 
+//        binding.btnWaste.setOnClickListener {
+//            val dialogView = layoutInflater.inflate(R.layout.dialog_waste_input, null)
+//            val etWasteDescription = dialogView.findViewById<EditText>(R.id.etWasteDescription)
+//            val etUnitQuantity = dialogView.findViewById<EditText>(R.id.etUnitQuantity)
+//            val spinnerUnit = dialogView.findViewById<Spinner>(R.id.spinnerUnit)
+//
+//            val units = arrayOf("Grams(g)", "Kilograms(kg)", "Pounds(lb)", "Ounces(oz)", "Milliliters(ml)",
+//                "Liters(l)", "Fluid Ounces(fl oz)", "Gallons(gal)", "Pieces", "Units", "Packs")
+//            val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, units)
+//            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+//            spinnerUnit.adapter = adapter
+//
+//            AlertDialog.Builder(requireContext())
+//                .setTitle("Mark Waste")
+//                .setView(dialogView)
+//                .setPositiveButton("Submit") { _, _ ->
+//                    val wasteDescription = etWasteDescription.text.toString()
+//                    val unitQuantity = etUnitQuantity.text.toString().toDoubleOrNull() ?: 0.0
+//                    val unitPosition = spinnerUnit.selectedItemPosition + 1
+//                    val selectedUnit = units[spinnerUnit.selectedItemPosition]
+//
+//                    // Show confirmation dialog
+//                    AlertDialog.Builder(requireContext())
+//                        .setTitle("Confirm Waste Marking")
+//                        .setMessage("Are you sure you want to mark this waste?\n\n" +
+//                                "Description: $wasteDescription\n" +
+//                                "Quantity: $unitQuantity $selectedUnit")
+//                        .setPositiveButton("Yes") { _, _ ->
+//                            // Create and save ConsumptionEntity
+//                            val consumption = ConsumptionEntity(
+//                                consumptionID = 0,
+//                                batchNumber = batchNumber,
+//                                productID = 0,
+//                                palletNumber = "",
+//                                wasteDescription = wasteDescription,
+//                                unitQuantity = unitQuantity,
+//                                unit = unitPosition,
+//                                dateTime = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date())
+//                            )
+//
+//                            // TODO: Save the consumption entity to your database
+//
+//                            // Optionally, show a success message
+//                            Toast.makeText(requireContext(), "Waste marked successfully", Toast.LENGTH_SHORT).show()
+//                        }
+//                        .setNegativeButton("No", null)
+//                        .show()
+//                }
+//                .setNegativeButton("Cancel", null)
+//                .show()
+//        }
+
+        binding.btnSubmit.setOnClickListener {
+            showConfirmationDialog()
+        }
+
         return view
+    }
+
+    private fun showConfirmationDialog() {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Confirm Submission")
+            .setMessage("Are you sure you want to submit?")
+            .setPositiveButton("Yes") { dialog, _ ->
+                dialog.dismiss()
+                updateScanningStatusAndClose()
+            }
+            .setNegativeButton("No") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .show()
+    }
+
+    private fun updateScanningStatusAndClose() {
+        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
+            batchTrackingDao.updateScanningStatus(batchNumber)
+
+            launch(Dispatchers.Main) {
+                // Close current activity and return to MainActivity
+                val intent = Intent(requireContext(), MainActivity::class.java)
+                intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+                startActivity(intent)
+                activity?.finish()
+            }
+        }
     }
 
     private fun displayIngredients(ingredients: List<RecipeIngredientEntity>) {

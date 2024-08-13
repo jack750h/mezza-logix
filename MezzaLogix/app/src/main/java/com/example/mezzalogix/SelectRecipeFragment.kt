@@ -107,7 +107,9 @@ class SelectRecipeFragment : Fragment() {
                     val batchTracking = BatchTracking(
                         batchNumber = batchNumber,
                         productID = selectedProductID,
-                        finishedScanning = true, //TODO CHANGE THIS TO FALSE
+                        productionQty = quantity,
+                        recipeID = selectedRecipeID,
+                        finishedScanning = false,
                         finishedPackaging = false,
                         startDateTime = currentDateTime,
                         endDateTime = "",
