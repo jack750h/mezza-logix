@@ -32,6 +32,7 @@ object Utils {
                 withContext(Dispatchers.Main) {
                     Toast.makeText(context, "Downloading recipes...", Toast.LENGTH_SHORT).show()
                 }
+                appDatabase.recipeDao().deleteAll()
                 val recipeResponse = apiService.getRecipes()
                 if (recipeResponse.isSuccessful) {
                     val recipeList = recipeResponse.body()
@@ -116,6 +117,18 @@ object Utils {
                     }
                 }
 
+                // Pallet Locations
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(context, "Downloading pallet locations...", Toast.LENGTH_SHORT).show()
+                }
+                val palletLocationResponse = apiService.getPalletLocations()
+                if (palletLocationResponse.isSuccessful) {
+                    val palletLocationList = palletLocationResponse.body()
+                    palletLocationList?.forEach { palletLocation ->
+                        appDatabase.palletLocationDao().insertAPIPalletLocation(palletLocation.palletNumber, palletLocation.locationID, palletLocation.scanDateTime)
+                    }
+                }
+
                 // Batch Tracking
                 withContext(Dispatchers.Main) {
                     Toast.makeText(context, "Uploading batch tracking...", Toast.LENGTH_SHORT).show()
@@ -141,6 +154,35 @@ object Utils {
                         Log.e("SyncData", "Exception while uploading batch tracking", e)
                         withContext(Dispatchers.Main) {
                             Toast.makeText(context, "Error uploading batch tracking: ${e.message}", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+
+                // Pallet Locations
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(context, "Uploading consumption...", Toast.LENGTH_SHORT).show()
+                }
+                val consumption = appDatabase.consumptionDao().getAllForExport()
+                consumption.forEach { consumption ->
+                    try {
+                        Log.d("SyncData", "Uploading consumption: $consumption")
+                        val response = apiService.insertConsumption(consumption)
+                        if (response.isSuccessful) {
+                            Log.d("SyncData", "Successfully consumption")
+                            withContext(Dispatchers.IO) {
+                                appDatabase.consumptionDao().updateSentStatus(consumption.consumptionID)
+                            }
+                        } else {
+                            val errorBody = response.errorBody()?.string()
+                            Log.e("SyncData", "Error uploading consumption: ${response.code()}, Error body: $errorBody")
+                            withContext(Dispatchers.Main) {
+                                Toast.makeText(context, "Error uploading consumption: ${response.code()}", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    } catch (e: Exception) {
+                        Log.e("SyncData", "Exception while uploading consumption", e)
+                        withContext(Dispatchers.Main) {
+                            Toast.makeText(context, "Error uploading consumption: ${e.message}", Toast.LENGTH_SHORT).show()
                         }
                     }
                 }

@@ -1,5 +1,6 @@
 package com.example.mezzalogix
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
@@ -8,6 +9,7 @@ import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import com.example.mezzalogix.databinding.FragmentSelectRecipeBinding
 import androidx.lifecycle.lifecycleScope
 import com.example.mezzalogix.entity.BatchTracking
@@ -56,6 +58,25 @@ class SelectRecipeFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             recipes = withContext(Dispatchers.IO) {
                 recipeDao.getRecipes()
+            }
+
+            if (recipes.isEmpty()) {
+                withContext(Dispatchers.Main) {
+                    // Create and show a non-cancelable dialog
+                    AlertDialog.Builder(requireContext())
+                        .setTitle("No Recipes Found")
+                        .setMessage("There are no recipes on the device.")
+                        .setCancelable(false)  // Prevent the dialog from being canceled by the back button or outside touches
+                        .setPositiveButton("OK") { dialog, _ ->
+                            dialog.dismiss()
+
+                            // Navigate back to the main activity or close the fragment
+                            val intent = Intent(requireContext(), MainActivity::class.java)
+                            startActivity(intent)
+                            requireActivity().finish()  // Close the current activity/fragment
+                        }
+                        .show()
+                }
             }
 
             withContext(Dispatchers.Main) {

@@ -56,4 +56,9 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.jtds)
     implementation(libs.androidx.room.ktx)
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.work.rxjava2)
+    implementation(libs.androidx.work.gcm)
+    androidTestImplementation(libs.androidx.work.testing)
+    implementation(libs.androidx.work.multiprocess)
 }

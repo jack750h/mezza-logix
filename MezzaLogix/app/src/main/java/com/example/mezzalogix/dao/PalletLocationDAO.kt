@@ -11,6 +11,9 @@ interface PalletLocationDAO {
     @Query("INSERT INTO PalletLocation(PalletNumber, LocationID, ScanDateTime, DeleteFlag, DeleteReason, Sent) VALUES (:palletNumber, :locationID, :scanDateTime, 0, '', 0)")
     suspend fun insertPalletLocation(palletNumber: String, locationID: Int, scanDateTime: String)
 
+    @Query("INSERT INTO PalletLocation(PalletNumber, LocationID, ScanDateTime, DeleteFlag, DeleteReason, Sent) VALUES (:palletNumber, :locationID, :scanDateTime, 0, '', 1)")
+    suspend fun insertAPIPalletLocation(palletNumber: String, locationID: Int, scanDateTime: String)
+
     @Query("INSERT INTO PalletLocation(PalletNumber, LocationID, ScanDateTime, DeleteFlag, DeleteReason, Sent) VALUES (:palletNumber, :locationID, :scanDateTime, 1, :deleteReason, 0)")
     suspend fun insertDeletedPalletLocation(palletNumber: String, locationID: Int, scanDateTime: String, deleteReason: String)
 
@@ -34,4 +37,7 @@ interface PalletLocationDAO {
 
     @Query("UPDATE PalletLocation SET Sent = 1 WHERE PalletLocationID = :palletLocationID")
     suspend fun updateSentStatus(palletLocationID: Int)
+
+    @Query("SELECT * FROM PalletLocation WHERE PalletNumber = :palletNumber")
+    suspend fun getLocationForPallet(palletNumber: String): PalletLocationEntity
 }

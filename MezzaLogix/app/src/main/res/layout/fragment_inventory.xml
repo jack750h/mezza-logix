@@ -11,23 +11,10 @@
         android:id="@+id/btnAddInventory"
         android:layout_width="250dp"
         android:layout_height="75dp"
-        android:layout_marginTop="25dp"
-        android:textSize="20dp"
+        android:layout_marginTop="124dp"
         android:text="Add Inventory"
-        app:icon="@drawable/ic_add"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.505"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <Button
-        android:id="@+id/btnMoveInventory"
-        android:layout_width="250dp"
-        android:layout_height="75dp"
-        android:layout_marginTop="125dp"
-        android:text="Move Inventory"
         android:textSize="20dp"
-        app:icon="@drawable/ic_move"
+        app:icon="@drawable/ic_add"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -36,11 +23,24 @@
         android:id="@+id/btnRemoveInventory"
         android:layout_width="250dp"
         android:layout_height="75dp"
-        android:layout_marginTop="225dp"
+        android:layout_marginTop="324dp"
         android:text="Remove Inventory"
         android:textSize="20dp"
         app:icon="@drawable/ic_remove"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
+
+    <Button
+        android:id="@+id/btnMoveInventory"
+        android:layout_width="250dp"
+        android:layout_height="75dp"
+        android:layout_marginTop="224dp"
+        android:text="Move Inventory"
+        android:textSize="20dp"
+        app:icon="@drawable/ic_move"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

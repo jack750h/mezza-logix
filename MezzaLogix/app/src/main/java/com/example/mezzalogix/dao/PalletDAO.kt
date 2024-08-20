@@ -20,4 +20,7 @@ interface PalletDAO {
 
     @Query("SELECT * FROM Pallet WHERE PalletNumber = :palletNumber")
     fun getPalletByNumber(palletNumber: String): PalletEntity?
+
+    @Query("SELECT * FROM Pallet WHERE ProductID = :productID ORDER BY InsertDateTime DESC")
+    fun getPalletsForProduct(productID: Int): List<PalletEntity>
 }

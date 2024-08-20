@@ -2,6 +2,7 @@ package com.example.mezzalogix
 
 import android.content.Intent
 import android.os.Bundle
+import android.text.Html
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
@@ -12,7 +13,9 @@ import android.widget.Spinner
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
+import com.example.mezzalogix.common.Utils
 import com.example.mezzalogix.common.Utils.round
+import com.example.mezzalogix.common.Utils.showError
 import com.example.mezzalogix.databinding.FragmentConsumptionBinding
 import com.example.mezzalogix.entity.ConsumptionEntity
 import com.example.mezzalogix.entity.RecipeIngredientEntity
@@ -22,6 +25,7 @@ import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 class ConsumptionFragment : Fragment() {
@@ -40,6 +44,15 @@ class ConsumptionFragment : Fragment() {
         }
     }
 
+    data class PickListItem(
+        val productID: Int,
+        val productName: String,
+        val palletNumber: String,
+        val palletLocation: Int,
+        val quantityToPick: Double,
+        val unit: Int
+    )
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -47,7 +60,6 @@ class ConsumptionFragment : Fragment() {
         _binding = FragmentConsumptionBinding.inflate(inflater, container, false)
         val view = binding.root
 
-        //the following three are for testing to ensure they come through okay
         binding.txtBatchNumber.text = "Batch: $batchNumber"
         binding.txtProductionQuantity.text = "Quantity to Product: $productionQuantity"
         binding.txtRecipeID.text = "Recipe ID: $recipeID"
@@ -59,24 +71,100 @@ class ConsumptionFragment : Fragment() {
 
                 val scalingFactor = productionQuantity.toDouble() / baseQuantity.toDouble()
 
-                //generate pick list
-                //somehow find pallet numbers of matching product id for each line to generate a "pick list"
-                //First In First Out rules must apply
-                //tell them -PalletNumber and -PalletLocation for what pallet to pick from and where it is
+                val pickList = mutableListOf<PickListItem>()
+                var hasError = false  // Track if there's an error
+                var errorMsg = ""  // Track if there's an error
 
-                //then save the items as ConsumptionEntities
-                //save the scaled ingredients as a ConsumptionEntity into the database for this batchNumber, then get them and display them
-                //this is to save all the consumption required for one batch
-                val scaledIngredients = recipeIngredients.map { ingredient ->
-                    val scaledQuantity = (ingredient.quantity * scalingFactor).round(2)
-                    ingredient.copy(quantity = scaledQuantity)
+                if (recipeIngredients.isEmpty()) {
+                    errorMsg = "Recipe has no ingredients assigned"
+                    hasError = true
                 }
 
-                withContext(Dispatchers.Main) {
-                    displayIngredients(scaledIngredients)
+                for (ingredient in recipeIngredients) {
+                    val scaledQuantity = (ingredient.quantity * scalingFactor).round(2)
+
+                    val pallets = palletDao.getPalletsForProduct(ingredient.productID)
+                        .sortedBy { it.recordDateTime }
+
+                    var remainingQuantity = scaledQuantity
+                    for (pallet in pallets) {
+                        if (remainingQuantity <= 0.99) break
+
+                        val location = palletLocationDao.getLocationForPallet(pallet.palletNumber)
+
+                        val quantityToPick = when {
+                            ingredient.unitID in listOf(9, 10, 11) -> {
+                                min(remainingQuantity, pallet.unitQuantity.toDouble())
+                            }
+                            ingredient.unitID in 1..8 -> {
+                                val convertedPalletQuantity = convertWeight(pallet.netWeight, getUnitType(ingredient.unitID), pallet.unit)
+                                min(remainingQuantity, convertedPalletQuantity)
+                            }
+                            else -> continue
+                        }
+
+                        pickList.add(PickListItem(
+                            productID = ingredient.productID,
+                            productName = ingredient.productName,
+                            palletNumber = pallet.palletNumber,
+                            palletLocation = location.locationID,
+                            quantityToPick = quantityToPick,
+                            unit = ingredient.unitID
+                        ))
+
+                        remainingQuantity -= quantityToPick.round(2)
+                    }
+
+                    // Check if there wasn't enough quantity
+                    if (remainingQuantity > 0.99) {
+                        errorMsg = "Insufficient product for the pick list"
+                        hasError = true
+                        break
+                    }
+                }
+
+                if (hasError) {
+                    batchTrackingDao.updateScanningStatus(batchNumber)
+
+                    withContext(Dispatchers.Main) {
+                        // Create and show a non-cancelable dialog
+                        AlertDialog.Builder(requireContext())
+                            .setTitle("Error")
+                            .setMessage(errorMsg)
+                            .setCancelable(false)  // Prevent the dialog from being canceled by the back button or outside touches
+                            .setPositiveButton("OK") { dialog, _ ->
+                                dialog.dismiss()
+
+                                // Navigate back to the main activity or close the fragment
+                                val intent = Intent(requireContext(), MainActivity::class.java)
+                                startActivity(intent)
+                                requireActivity().finish()  // Close the current activity/fragment
+                            }
+                            .show()
+                    }
+                } else {
+                    for (item in pickList) {
+                        val consumption = ConsumptionEntity(
+                            consumptionID = 0,
+                            batchNumber = batchNumber,
+                            productID = item.productID,
+                            productName = item.productName,
+                            palletNumber = item.palletNumber,
+                            unitQuantity = item.quantityToPick.round(2),
+                            unit = item.unit,
+                            dateTime = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date()),
+                            sent = false
+                        )
+                        consumptionDao.insertConsumption(consumption)
+                    }
+
+                    withContext(Dispatchers.Main) {
+                        displayIngredients(pickList)
+                    }
                 }
             }
         }
+
 
 //        binding.btnWaste.setOnClickListener {
 //            val dialogView = layoutInflater.inflate(R.layout.dialog_waste_input, null)
@@ -137,6 +225,28 @@ class ConsumptionFragment : Fragment() {
         return view
     }
 
+    fun convertWeight(weight: Double, fromUnit: String, toUnit: String): Double {
+        // Convert everything to grams first
+        val grams = when (fromUnit) {
+            "Grams(g)" -> weight
+            "Kilograms(kg)" -> weight * 1000
+            "Pounds(lb)" -> weight * 453.592
+            "Ounces(oz)" -> weight * 28.3495
+            "Milliliters(ml)" -> weight // Assuming 1g = 1ml for simplicity
+            "Liters(l)" -> weight * 1000
+            "Fluid Ounces(fl oz)" -> weight * 29.5735
+            "Gallons(gal)" -> weight * 3785.41
+            else -> throw IllegalArgumentException("Unknown unit: $fromUnit")
+        }
+
+        // Then convert kilograms to the target unit (kg or lbs)
+        return when (toUnit.lowercase()) {
+            "kg" -> (grams / 1000)
+            "lb" -> (grams / 1000) * 2.20462
+            else -> throw IllegalArgumentException("Unsupported target unit: $toUnit")
+        }
+    }
+
     private fun showConfirmationDialog() {
         AlertDialog.Builder(requireContext())
             .setTitle("Confirm Submission")
@@ -165,13 +275,22 @@ class ConsumptionFragment : Fragment() {
         }
     }
 
-    private fun displayIngredients(ingredients: List<RecipeIngredientEntity>) {
-        val ingredientsList = ingredients.map { ingredient ->
-            val unitType = getUnitType(ingredient.unitID)
-            "${ingredient.quantity} $unitType of Product: ${ingredient.productName}"
+    private fun displayIngredients(ingredients: List<PickListItem>) {
+        val groupedIngredients = ingredients.groupBy { it.productID }
+        val formattedList = StringBuilder()
+
+        groupedIngredients.forEach { (productID, items) ->
+            // Display product ID and name for the first item in each group in bold and larger
+            formattedList.append("<b><font size='+1'>$productID - ${items.first().productName}</font></b><br>")
+
+            items.forEach { ingredient ->
+                formattedList.append("Pallet #${ingredient.palletNumber} - Location #${ingredient.palletLocation}<br>")
+            }
+
+            formattedList.append("<br>")
         }
 
-        binding.txtIngredients.text = ingredientsList.joinToString("\n")
+        binding.txtIngredients.text = Html.fromHtml(formattedList.toString().trim(), Html.FROM_HTML_MODE_LEGACY)
     }
 
     private fun getUnitType(unitID: Int): String {

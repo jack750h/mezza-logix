@@ -26,4 +26,7 @@ interface RecipeDAO {
 
     @Query("SELECT * FROM Recipe WHERE RecipeID = :recipeId")
     fun getRecipeById(recipeId: Int): RecipeEntity?
+
+    @Query("DELETE FROM Recipe")
+    fun deleteAll()
 }
