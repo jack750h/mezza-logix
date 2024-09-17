@@ -53,7 +53,7 @@
         android:layout_height="wrap_content"
         android:text="Remove Inventory"
         android:textColor="@color/colorAccent"
-        android:textSize="40sp"
+        android:textSize="35sp"
         android:textStyle="italic|bold"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

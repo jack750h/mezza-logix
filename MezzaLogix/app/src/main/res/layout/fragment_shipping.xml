@@ -7,18 +7,29 @@
     android:layout_height="match_parent"
     tools:context=".MainActivity">
 
-    <TextView
-        android:id="@+id/secondFragment"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Shipping"
-        android:textColor="@color/colorPrimary"
-        android:textSize="40sp"
-        android:textStyle="italic|bold"
+    <Button
+        android:id="@+id/btnStartShipment"
+        android:layout_width="250dp"
+        android:layout_height="75dp"
+        android:text="Start Shipping"
+        android:textSize="20dp"
+        app:icon="@drawable/baseline_local_shipping_24"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.353" />
 
+    <Button
+        android:id="@+id/btnContinueShipment"
+        android:layout_width="250dp"
+        android:layout_height="75dp"
+        android:text="Continue Shipping"
+        android:textSize="20dp"
+        app:icon="@drawable/baseline_wifi_protected_setup_24"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.591" />
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -15,7 +15,10 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.example.mezzalogix.common.SyncWorker
 import com.example.mezzalogix.dao.BatchTrackingDAO
+import com.example.mezzalogix.dao.ClientDAO
 import com.example.mezzalogix.dao.ConsumptionDAO
+import com.example.mezzalogix.dao.OrderDAO
+import com.example.mezzalogix.dao.OrderItemDAO
 import com.example.mezzalogix.dao.PalletDAO
 import com.example.mezzalogix.dao.PalletLocationDAO
 import com.example.mezzalogix.dao.RecipeDAO
@@ -33,6 +36,9 @@ lateinit var recipeDao: RecipeDAO
 lateinit var recipeIngredientDao: RecipeIngredientDAO
 lateinit var batchTrackingDao: BatchTrackingDAO
 lateinit var consumptionDao: ConsumptionDAO
+lateinit var clientDao: ClientDAO
+lateinit var orderDao: OrderDAO
+lateinit var orderItemDao: OrderItemDAO
 
 class MainActivity : AppCompatActivity() {
 
@@ -77,6 +83,9 @@ class MainActivity : AppCompatActivity() {
             recipeIngredientDao = appDatabase.recipeIngredientDao()
             batchTrackingDao = appDatabase.batchTrackingDao()
             consumptionDao = appDatabase.consumptionDao()
+            clientDao = appDatabase.clientDao()
+            orderDao = appDatabase.orderDao()
+            orderItemDao = appDatabase.orderItemDao()
         }
     }
 
@@ -94,7 +103,7 @@ class MainActivity : AppCompatActivity() {
                 R.id.home -> setCurrentFragment(homeFragment)
                 R.id.inventory -> setCurrentFragment(inventoryFragment)
                 R.id.production -> setCurrentFragment(productionFragment)
-                //R.id.shipping -> setCurrentFragment(shippingFragment) //TODO Re-enable this
+                R.id.shipping -> setCurrentFragment(shippingFragment)
             }
             true
         }

@@ -40,7 +40,7 @@ class InventoryFragment : Fragment() {
     private fun replaceFragment(fragment: Fragment) {
         parentFragmentManager.beginTransaction().apply {
             replace(R.id.flFragment, fragment)
-            addToBackStack(null) // Add to back stack to allow back navigation
+            addToBackStack(null)
             commit()
         }
     }
